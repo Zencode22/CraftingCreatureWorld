@@ -112,6 +112,10 @@ Title (player-name entry) - Main Menu - Creature List - Creature Detail - Trader
 
 Navigation is mouse-driven; keyboard input is used for the player name. Transient notifications (insufficient funds, invalid food, crafted items, new-day announcements) appear as on-screen toasts.
 
+## Audio
+
+A lo-fi ambient soundtrack plays in the background: soft electric-piano chords, a sparse melody with tape-style echo, and vinyl crackle. It is synthesized in code at startup (`GameUI/Audio`), so the game ships no audio files. Use the **Sound: On/Off** button in the top-right corner to mute or unmute it.
+
 ---
 
 ## AI Assistance Disclosure
@@ -130,7 +134,6 @@ All AI-generated code was reviewed, tested, and iterated on by the repository ow
 - Save/load games (persistence layer)
 - More creature species and recipes
 - Multiple traders / supply-limited stock
-- Sound and music
 
 ## Contributing
 

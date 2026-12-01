@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CraftingCreatureWorld.Core;
+using CraftingCreatureWorld.GameUI.Audio;
 using CraftingCreatureWorld.GameUI.Screens;
 
 using Microsoft.Xna.Framework;
@@ -20,6 +21,7 @@ namespace CraftingCreatureWorld.GameUI
         private readonly InputState _input = new();
         private readonly ToastQueue _toasts = new();
         private ScreenContext _ctx = null!;
+        private AmbientMusic? _music;
 
         private readonly Stack<IScreen> _screens = new();
         private IScreen Current => _screens.Peek();
@@ -84,6 +86,8 @@ namespace CraftingCreatureWorld.GameUI
             _renderer = new Renderer(_spriteBatch, pixel, uiFont, uiBoldFont);
             _ctx.Renderer = _renderer;
 
+            _music = new AmbientMusic();
+
             _screens.Push(new TitleScreen());
         }
 
@@ -96,6 +100,7 @@ namespace CraftingCreatureWorld.GameUI
                 _screens.Push(new GameOverScreen(_ctx.Logic.GameOverReason ?? "Game over"));
 
             Current.Update(_ctx);
+            _music?.Update();
             _toasts.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
 
             base.Update(gameTime);
@@ -111,8 +116,25 @@ namespace CraftingCreatureWorld.GameUI
             Current.Draw(_ctx);
             _toasts.Draw(_renderer);
 
+            // Persistent sound toggle, drawn above every screen (the top bar
+            // holds no other buttons, so it can't steal a screen's click).
+            if (_music is not null)
+            {
+                var vp = GraphicsDevice.Viewport;
+                var bounds = new Rectangle(vp.Width - 300, 10, 132, 32);
+                if (_renderer.Button(bounds, _music.Muted ? "Sound: Off" : "Sound: On", _input))
+                    _music.Toggle();
+            }
+
             _spriteBatch.End();
             base.Draw(gameTime);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                _music?.Dispose();
+            base.Dispose(disposing);
         }
 
         /// <summary>Replaces the current screen with a new one (bounded stack so
